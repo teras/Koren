@@ -53,4 +53,21 @@ actual object Files {
         }
         throw IllegalArgumentException("Too many collisions when creating temporary directory")
     }
+
+    actual fun createSymlink(target: String, linkPath: String) {
+        if (symlink(target, linkPath) != 0) {
+            throw IllegalArgumentException("Failed to create symlink from $linkPath to $target: ${strerror(errno)?.toKString()}")
+        }
+    }
+
+    actual fun readSymlink(linkPath: String): String? = memScoped {
+        val buffer = allocArray<ByteVar>(PATH_MAX)
+        val size = readlink(linkPath, buffer, PATH_MAX.convert())
+        if (size < 0) {
+            if (errno == EINVAL) return null // Not a symlink
+            throw IllegalArgumentException("Failed to read symlink $linkPath: ${strerror(errno)?.toKString()}")
+        }
+        buffer[size.toInt()] = 0 // Null-terminate
+        buffer.toKString()
+    }
 }

@@ -63,4 +63,20 @@ actual object Files {
         }
         throw IllegalArgumentException("Too many collisions when creating temporary directory")
     }
+
+    actual fun createSymlink(target: String, linkPath: String) {
+        java.nio.file.Files.createSymbolicLink(
+            File(linkPath).toPath(),
+            File(target).toPath()
+        )
+    }
+
+    actual fun readSymlink(linkPath: String): String? {
+        val path = File(linkPath).toPath()
+        return if (java.nio.file.Files.isSymbolicLink(path)) {
+            java.nio.file.Files.readSymbolicLink(path).toString()
+        } else {
+            null
+        }
+    }
 }
